@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Beni Seviyor Musun?</title>
+  <meta name="theme-color" content="#ff6b81">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root{ --bg:#ffe6e9; --fg:#3a3a3a; --accent:#ff6b81; --accent-soft:#ffa4b1; }
+    body {
+      min-height: 100dvh; display: grid; grid-template-rows: 1fr auto;
+      background: var(--bg); color: var(--fg); font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+    main { display:grid; place-items:center; padding: 8px; }
+    .container { width: min(780px, 94vw); text-align: center; }
+
+    /* Question scene */
+    .q { padding: 24px; }
+    .q h2 { font-size: clamp(28px, 4.5vw, 40px); margin-bottom: 16px; }
+    .btns { position: relative; display: flex; justify-content: center; gap: 16px; height: 52px; }
+    button.btn {
+      position: relative; border: none; padding: 12px 20px; border-radius: 999px;
+      background: var(--accent); color: white; font-weight: 600; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(255,107,129,.35); transition: transform .2s ease, background .2s ease;
+    }
+    button.btn:hover { transform: translateY(-2px); background: var(--accent-soft); }
+    button.hayir { position: absolute; }
+    button.evet { z-index: 2; }
+
+    /* Trick scene ("Kandırdım :)") */
+    .trick { display: none; padding: 24px; }
+    .trick h2 { font-size: clamp(28px, 5vw, 44px); margin-bottom: 14px; }
+    .trick p { font-size: 18px; opacity:.85; margin-bottom: 16px; }
+
+    /* Result scene */
+    .result { display: none; margin-top: 4px; }
+    .result .title { font-size: clamp(30px, 5vw, 44px); font-weight: 800; letter-spacing: .5px; margin-bottom: 10px; }
+    .result .subtitle { font-size: 18px; opacity:.9; margin-top: 18px; }
+
+    /* Heart stage: hidden until answered */
+    .heart-stage { display:none; width:100%; margin-top: 6px; }
+    .heart-stage.on { display:grid; place-items:center; }
+
+    .cssload-main { position: relative; transform: translateY(0); }
+    .cssload-main * { font-size: 82px; }
+    .cssload-heart { animation: cssload-heart 2.88s cubic-bezier(.75,0,.5,1) infinite; position: relative; }
+    .cssload-heartL, .cssload-heartR {
+      width: 1em; height: 1em; border: 1px solid #ff0000; background: #ff0000; border-radius: 100%; position: absolute; display: block;
+    }
+    .cssload-heartL { transform: translate(-28px,-27px); animation: cssload-heartL 2.88s cubic-bezier(.75,0,.5,1) infinite; }
+    .cssload-heartR { transform: translate(28px,-27px);  animation: cssload-heartR 2.88s cubic-bezier(.75,0,.5,1) infinite; }
+    .cssload-square {
+      width: 1em; height: 1em; border: 1px solid #ff0000; background: #ff0000; display: block;
+      transform: scale(1) rotate(-45deg); animation: cssload-square 2.88s cubic-bezier(.75,0,.5,1) infinite;
+    }
+    .cssload-shadow {
+      content: ""; width: 1em; height: .24em; background: rgb(215,215,215); border: 1px solid rgb(215,215,215);
+      border-radius: 50%; margin: 8px auto 0 auto; animation: cssload-shadow 2.88s cubic-bezier(.75,0,.5,1) infinite;
+    }
+    @keyframes cssload-square { 50% { border-radius: 100%; transform: scale(.5) rotate(-45deg);} 100%{ transform: scale(1) rotate(-45deg);} }
+    @keyframes cssload-heart  { 50% { transform: rotate(360deg);} 100%{ transform: rotate(720deg);} }
+    @keyframes cssload-heartL { 60% { transform: translate(-28px,-27px) scale(.4);} }
+    @keyframes cssload-heartR { 40% { transform: translate(28px,-27px)  scale(.4);} }
+    @keyframes cssload-shadow  { 50% { transform: scale(.5); } }
+
+    footer { text-align:center; padding: 10px 0 14px; font-size: 12px; opacity:.6; }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- Soru -->
+    <section class="container q" id="q">
+      <h2>Beni seviyor musun? 🩷</h2>
+      <div class="btns">
+        <button class="btn evet" id="evetBtn" aria-label="Evet">Evet</button>
+        <button class="btn hayir" id="hayirBtn" aria-label="Hayır" style="left: 56%; top: 0;">Hayır</button>
+      </div>
+    </section>
+
+    <!-- Kandırmaca -->
+    <section class="container trick" id="trick">
+      <h2>Kandırdım :)</h2>
+      <p>Hazır mısın? O zaman bir daha sorayım…</p>
+      <button class="btn evet" id="trickYesBtn" aria-label="Evet">Evet</button>
+    </section>
+
+    <!-- Sonuç -->
+    <section class="container result" id="result">
+      <div class="title">Biliyordum! 😍</div>
+      <div class="heart-stage" id="heartStage" aria-hidden="true">
+        <div class="cssload-main">
+          <div class="cssload-heart">
+            <span class="cssload-heartL"></span>
+            <span class="cssload-heartR"></span>
+            <span class="cssload-square"></span>
+          </div>
+          <div class="cssload-shadow"></div>
+        </div>
+      </div>
+      <div class="subtitle">Kalbim işte böyle sonsuza dek senin için atmaya devam edecek. 💓</div>
+    </section>
+  </main>
+
+  <footer>Designed by 1kan</footer>
+
+  <script src="script.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("service-worker.js");
+      });
+    }
+  </script>
+</body>
+</html>
